@@ -1,0 +1,48 @@
+{% extends "tracker/base.html" %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} application — HireTrack{% endblock %}
+{% block content %}
+<h2 class="mb-4">{% if object %}Edit application{% else %}Add application{% endif %}</h2>
+<div class="card p-4" style="max-width:720px;">
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Company</label>{{ form.company }}
+      {{ form.company.errors }}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Role</label>{{ form.role }}
+      {{ form.role.errors }}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Location</label>{{ form.location }}
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Job link</label>{{ form.job_url }}
+      {{ form.job_url.errors }}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Status</label>{{ form.status }}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Applied date</label>{{ form.applied_date }}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Follow-up date</label>{{ form.follow_up_date }}
+    </div>
+    <div class="col-12">
+      <label class="form-label">Job description</label>{{ form.jd_text }}
+      <div class="form-text">Paste the full JD text here — it's used for the resume match score.</div>
+    </div>
+    <div class="col-12">
+      <label class="form-label">Notes</label>{{ form.notes }}
+    </div>
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary">Save</button>
+    <a href="{% url 'application_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+Junior Python Developer (Fresher)
+
+We are hiring a Junior Python Developer to join our engineering team.
+
+Requirements:
+- Strong fundamentals in Python and object-oriented programming
+- Experience with Django or a similar web framework
+- Working knowledge of MySQL or PostgreSQL
+- Familiarity with REST API design and Git version control
+- Exposure to basic machine learning concepts (Scikit-learn) is a plus
+- Understanding of Docker and CI/CD is a plus
+- Good communication and problem-solving skills
+
+Responsibilities:
+- Build and maintain web applications using Django
+- Write and consume REST APIs
+- Debug and fix issues in existing code
+- Write unit tests for new features
+- Collaborate with the team using Git and Agile practices

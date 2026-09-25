@@ -1,0 +1,44 @@
+{% extends "tracker/base.html" %}
+{% block title %}Resumes — HireTrack{% endblock %}
+{% block content %}
+<h2 class="mb-4">Resumes</h2>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h6 class="text-uppercase text-secondary small mb-3">Add a resume</h6>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="mb-3">
+          <label class="form-label">Title</label>{{ form.title }}
+          {{ form.title.errors }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">PDF file</label>{{ form.file }}
+          {{ form.file.errors }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.pasted_text.label }}</label>{{ form.pasted_text }}
+        </div>
+        <button class="btn btn-primary w-100">Save resume</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <h6 class="text-uppercase text-secondary small mb-3">Your resumes</h6>
+    {% if resumes %}
+      {% for r in resumes %}
+      <div class="card p-3 mb-2 d-flex flex-row justify-content-between align-items-center">
+        <div>
+          <a href="{% url 'resume_detail' r.pk %}" class="fw-semibold">{{ r.title }}</a>
+          <div class="small text-secondary">Uploaded {{ r.uploaded_at|date:"d M Y" }}</div>
+        </div>
+        <a href="{% url 'resume_delete' r.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-secondary">No resumes yet. Add one to start scoring matches.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

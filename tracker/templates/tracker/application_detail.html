@@ -1,0 +1,87 @@
+{% extends "tracker/base.html" %}
+{% block title %}{{ application.role }} at {{ application.company }} — HireTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h2 class="mb-0">{{ application.role }}</h2>
+    <p class="text-secondary mb-0">{{ application.company }}{% if application.location %} &middot; {{ application.location }}{% endif %}</p>
+  </div>
+  <div>
+    <a href="{% url 'application_edit' application.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+    <a href="{% url 'application_delete' application.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="badge badge-status-{{ application.status }} fs-6">{{ application.get_status_display }}</span>
+        {% if application.job_url %}<a href="{{ application.job_url }}" target="_blank" rel="noopener">View original posting <i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+      </div>
+      <form method="post" action="{% url 'application_status' application.pk %}" class="row g-2 align-items-center mb-3">
+        {% csrf_token %}
+        <div class="col-auto"><label class="col-form-label">Change status:</label></div>
+        <div class="col-auto">{{ status_form.status }}</div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">Update</button></div>
+      </form>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Applied</dt><dd class="col-sm-9">{{ application.applied_date|default:"—" }}</dd>
+        <dt class="col-sm-3">Follow-up</dt><dd class="col-sm-9">{{ application.follow_up_date|default:"—" }}</dd>
+        <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ application.notes|default:"—"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+
+    <div class="card p-4 mb-4">
+      <h6 class="text-uppercase text-secondary small">Job description</h6>
+      {% if application.jd_text %}
+        <p style="white-space:pre-wrap;">{{ application.jd_text }}</p>
+      {% else %}
+        <p class="text-secondary mb-0">No JD text saved. <a href="{% url 'application_edit' application.pk %}">Add it</a> to enable match scoring.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-4">
+      <h6 class="text-uppercase text-secondary small mb-3">Status history</h6>
+      <ul class="list-unstyled mb-0">
+      {% for h in application.history.all %}
+        <li class="py-1 border-bottom small">{{ h.changed_at|date:"d M Y, H:i" }} — {{ h.old_label }} → <strong>{{ h.new_label }}</strong></li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h6 class="text-uppercase text-secondary small mb-3">Resume match</h6>
+      {% if not application.jd_text %}
+        <p class="text-secondary small">Add a JD to score a resume against this job.</p>
+      {% elif resumes %}
+        <form method="post" action="{% url 'run_match' application.pk %}">
+          {% csrf_token %}
+          <select name="resume_id" class="form-select mb-2">
+            {% for r in resumes %}<option value="{{ r.pk }}">{{ r.title }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-primary w-100"><i class="bi bi-magic"></i> Check match</button>
+        </form>
+      {% else %}
+        <p class="text-secondary small">Upload a resume first.</p>
+        <a href="{% url 'resume_list' %}" class="btn btn-sm btn-outline-secondary">Go to resumes</a>
+      {% endif %}
+
+      {% if matches %}
+      <hr>
+      <h6 class="text-uppercase text-secondary small mb-2">Past scores</h6>
+      <ul class="list-unstyled mb-0">
+      {% for m in matches %}
+        <li class="py-2 border-bottom d-flex justify-content-between">
+          <a href="{% url 'match_report' m.pk %}">{{ m.resume.title }}</a>
+          <span class="badge bg-{{ m.badge }}">{{ m.score|floatformat:0 }}</span>
+        </li>
+      {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

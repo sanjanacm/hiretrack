@@ -1,0 +1,3 @@
+# Optional upgrades (not needed for the app to run)
+spacy>=3.7                   # SKILL_MATCHER=spacy  (PhraseMatcher, no model download needed)
+sentence-transformers>=2.7   # MATCH_ENGINE=embeddings (downloads a model on first use, needs ~1 GB RAM)

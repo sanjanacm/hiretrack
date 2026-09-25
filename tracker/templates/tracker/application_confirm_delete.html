@@ -1,0 +1,12 @@
+{% extends "tracker/base.html" %}
+{% block title %}Delete application — HireTrack{% endblock %}
+{% block content %}
+<div class="card p-4" style="max-width:520px;">
+  <h4>Delete this application?</h4>
+  <p class="text-secondary">{{ object.role }} at {{ object.company }}. This also deletes its match history. This can't be undone.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">Delete</button>
+    <a href="{% url 'application_detail' object.pk %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

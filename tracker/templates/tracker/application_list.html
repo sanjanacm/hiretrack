@@ -1,0 +1,75 @@
+{% extends "tracker/base.html" %}
+{% block title %}Applications — HireTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Applications</h2>
+  <a href="{% url 'application_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add application</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search company, role, location">
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="sort" class="form-select">
+      <option value="-updated_at" {% if sort == "-updated_at" %}selected{% endif %}>Recently updated</option>
+      <option value="company" {% if sort == "company" %}selected{% endif %}>Company A-Z</option>
+      <option value="-applied_date" {% if sort == "-applied_date" %}selected{% endif %}>Applied date (newest)</option>
+      <option value="status" {% if sort == "status" %}selected{% endif %}>Status</option>
+    </select>
+  </div>
+  <div class="col-md-1">
+    <button class="btn btn-outline-secondary w-100">Go</button>
+  </div>
+</form>
+
+{% if applications %}
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+  <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Status</th><th>Applied</th><th>Follow-up</th><th></th></tr></thead>
+  <tbody>
+  {% for a in applications %}
+    <tr>
+      <td><a href="{% url 'application_detail' a.pk %}">{{ a.role }}</a></td>
+      <td>{{ a.company }}</td>
+      <td>{{ a.location|default:"—" }}</td>
+      <td><span class="badge badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+      <td>{{ a.applied_date|default:"—" }}</td>
+      <td>
+        {% if a.follow_up_due %}<span class="text-danger fw-semibold">{{ a.follow_up_date }}</span>
+        {% else %}{{ a.follow_up_date|default:"—" }}{% endif %}
+      </td>
+      <td class="text-end"><a href="{% url 'application_detail' a.pk %}" class="btn btn-sm btn-outline-secondary">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-3"><ul class="pagination">
+  {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ querystring }}">Previous</a></li>
+  {% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+  {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ querystring }}">Next</a></li>
+  {% endif %}
+</ul></nav>
+{% endif %}
+
+{% else %}
+<div class="card p-5 text-center">
+  <p class="text-secondary mb-3">No applications match your filters yet.</p>
+  <a href="{% url 'application_add' %}" class="btn btn-primary align-self-center">Add your first application</a>
+</div>
+{% endif %}
+{% endblock %}

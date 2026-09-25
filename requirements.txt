@@ -1,0 +1,11 @@
+Django>=5.0,<6.0
+gunicorn>=22.0
+whitenoise>=6.6
+dj-database-url>=2.1
+psycopg[binary]>=3.1        # PostgreSQL (Render / Railway)
+# mysqlclient>=2.2          # uncomment if you use MySQL (DATABASE_URL=mysql://...)
+python-dotenv>=1.0
+pdfplumber>=0.11
+# No scikit-learn/scipy: the default TF-IDF scorer (tracker/scoring.py) is pure Python
+# on purpose, so it runs on locked-down machines that block compiled binaries. See
+# requirements-extra.txt for an optional heavier engine.

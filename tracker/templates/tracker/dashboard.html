@@ -1,0 +1,93 @@
+{% extends "tracker/base.html" %}
+{% load tracker_extras %}
+{% block title %}Dashboard — HireTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Dashboard</h2>
+  <a href="{% url 'application_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add application</a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for value, label in status_order %}
+  <div class="col-6 col-md-2-4 col-lg">
+    <div class="card stat-card text-center p-3">
+      <div class="fs-3 fw-bold">{{ counts|get:value }}</div>
+      <span class="badge badge-status-{{ value }}">{{ label }}</span>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="col-6 col-lg">
+    <div class="card stat-card text-center p-3 bg-accent-light">
+      <div class="fs-3 fw-bold">{{ total }}</div>
+      <span class="text-accent fw-semibold">Total</span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-3 mb-4">
+      <h6 class="text-uppercase text-secondary small mb-3">Funnel</h6>
+      {% for label, n in funnel %}
+      <div class="d-flex justify-content-between border-bottom py-2">
+        <span>{{ label }}</span><span class="fw-semibold">{{ n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card p-3">
+      <h6 class="text-uppercase text-secondary small mb-3">Follow-ups due soon</h6>
+      {% if due_soon %}
+        <ul class="list-unstyled mb-0">
+        {% for a in due_soon %}
+          <li class="py-2 border-bottom">
+            <a href="{% url 'application_detail' a.pk %}">{{ a.role }} at {{ a.company }}</a>
+            <div class="small text-secondary">Due {{ a.follow_up_date }}</div>
+          </li>
+        {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary mb-0">Nothing due in the next 3 days.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="text-uppercase text-secondary small mb-0">Recently updated</h6>
+        <a href="{% url 'application_list' %}" class="small">View all</a>
+      </div>
+      {% if recent %}
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Role</th><th>Company</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for a in recent %}
+            <tr>
+              <td><a href="{% url 'application_detail' a.pk %}">{{ a.role }}</a></td>
+              <td>{{ a.company }}</td>
+              <td><span class="badge badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+              <td class="text-end"><a href="{% url 'application_detail' a.pk %}" class="btn btn-sm btn-outline-secondary">Open</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      {% else %}
+        <p class="text-secondary mb-0">No applications yet. <a href="{% url 'application_add' %}">Add your first one</a>.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-3">
+      <h6 class="text-uppercase text-secondary small mb-3">Resume</h6>
+      {% if latest_resume %}
+        <p class="mb-2">Latest: <strong>{{ latest_resume.title }}</strong> (uploaded {{ latest_resume.uploaded_at|date:"d M Y" }})</p>
+        <a href="{% url 'resume_list' %}" class="btn btn-sm btn-outline-secondary">Manage resumes</a>
+      {% else %}
+        <p class="text-secondary">No resume uploaded yet.</p>
+        <a href="{% url 'resume_list' %}" class="btn btn-sm btn-primary">Upload a resume</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

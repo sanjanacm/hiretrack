@@ -1,0 +1,13 @@
+{% extends "tracker/base.html" %}
+{% block title %}{{ resume.title }} — HireTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">{{ resume.title }}</h2>
+  <a href="{% url 'resume_delete' resume.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+</div>
+<p class="text-secondary">Uploaded {{ resume.uploaded_at|date:"d M Y, H:i" }}</p>
+<div class="card p-4">
+  <h6 class="text-uppercase text-secondary small">Extracted text</h6>
+  <p style="white-space:pre-wrap;">{{ resume.extracted_text }}</p>
+</div>
+{% endblock %}

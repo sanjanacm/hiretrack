@@ -1,0 +1,20 @@
+{% extends "tracker/base.html" %}
+{% block title %}Log in — HireTrack{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:420px;">
+  <h4 class="mb-3">Log in</h4>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="mb-3"><label class="form-label">Username</label>
+      <input type="text" name="username" class="form-control" autofocus required></div>
+    <div class="mb-3"><label class="form-label">Password</label>
+      <input type="password" name="password" class="form-control" required></div>
+    <button class="btn btn-primary w-100">Log in</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3 small">
+    <a href="{% url 'password_reset' %}">Forgot password?</a>
+    <a href="{% url 'signup' %}">Create an account</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+# For local Docker testing only (uses SQLite so there's no extra service to run).
+# On Render/Railway, set DATABASE_URL to their managed Postgres instead.
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=True
+      - DJANGO_SECRET_KEY=local-docker-secret-key
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+    volumes:
+      - sqlite_data:/app/data
+volumes:
+  sqlite_data:
