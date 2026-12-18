@@ -210,6 +210,10 @@ BOILERPLATE = {
     "masters", "equivalent", "field", "across", "within", "new", "like", "well", "least", "day", "days",
     "high", "based", "help", "make", "need", "part", "key", "range", "various", "multiple", "similar",
     "environment", "opportunities", "benefits", "salary", "apply", "application", "location", "time",
+    "please", "naukri", "check", "update", "updates", "search", "number", "call", "yet", "active", "google",
+    "click", "login", "register", "email", "mobile", "phone", "share", "save", "posted", "openings",
+    "applicants", "view", "jobs", "recruiter", "contact", "website", "portal", "indeed", "linkedin",
+    "foundit", "monster", "glassdoor", "send", "download", "profile", "alert", "alerts", "notifications",
 }
 _WORD = re.compile(r"[a-z][a-z0-9+#]{2,}")
 
