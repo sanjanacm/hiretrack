@@ -218,14 +218,37 @@ BOILERPLATE = {
 _WORD = re.compile(r"[a-z][a-z0-9+#]{2,}")
 
 
+TECH_TERMS = [
+    "agile", "scrum", "sdlc", "debugging", "unit testing", "manual testing", "automation testing", "test cases",
+    "regression testing", "integration testing", "api", "rest api", "restful", "backend", "frontend", "full stack",
+    "client side", "server side", "microservices", "database", "data structures", "algorithms", "oop",
+    "object oriented", "design patterns", "version control", "ci cd", "deployment", "cloud", "devops",
+    "problem solving", "code review", "code reviews", "documentation", "performance optimization", "scalable",
+    "responsive design", "web development", "web applications", "software development", "software design",
+    "requirements analysis", "troubleshooting", "bug fixing", "data analysis", "machine learning", "networking",
+    "operating systems", "security", "authentication", "orm", "mvc", "multithreading", "caching", "queries",
+    "stored procedures", "normalization", "data modeling", "etl", "data pipelines", "visualization", "analytics",
+    "communication", "teamwork", "collaboration", "analytical", "ownership", "mentoring",
+]
+_TECH_RES = [(t, re.compile(r"\b" + re.escape(t).replace(r"\ ", r"\s+") + r"\b")) for t in TECH_TERMS]
+
+
 def missing_keywords(resume_text, jd_text, missing_skills, limit=12):
-    resume_tokens = set(_WORD.findall(clean_text(resume_text)))
-    skip = set(STOPWORDS) | BOILERPLATE
+    resume = re.sub(r"[^a-z0-9+#]+", " ", clean_text(resume_text).lower())
+    jd = re.sub(r"[^a-z0-9+#]+", " ", clean_text(jd_text).lower())
+    skip = set()
     for skill in Skill.objects.filter(name__in=missing_skills):
         for term in [skill.name, *skill.alias_list()]:
-            skip.update(_WORD.findall(term.lower()))
-    counts = Counter(t for t in _WORD.findall(clean_text(jd_text)) if t not in skip and t not in resume_tokens)
-    return [w for w, _ in counts.most_common(limit)]
+            skip.add(re.sub(r"[^a-z0-9+#]+", " ", term.lower()).strip())
+    found = []
+    for term, rx in _TECH_RES:
+        if term in skip or rx.search(resume):
+            continue
+        hits = len(rx.findall(jd))
+        if hits:
+            found.append((hits, term))
+    found.sort(key=lambda x: -x[0])
+    return [t.replace(" ", "-") if t in ("client side", "server side") else t for _, t in found[:limit]]
 
 
 # --------------------------------------------------------------------------
